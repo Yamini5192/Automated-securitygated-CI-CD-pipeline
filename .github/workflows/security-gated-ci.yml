@@ -95,10 +95,12 @@ jobs:
       - uses: actions/checkout@v4
       - name: Create kind cluster
         uses: helm/kind-action@v1.12.0
+        with:
+          cluster_name: security-gated-demo
       - name: Build and load image into kind
         run: |
           docker build -t security-gated-demo:local .
-          kind load docker-image security-gated-demo:local
+          kind load docker-image security-gated-demo:local --name security-gated-demo
       - name: Apply manifests
         run: kubectl apply -f k8s/
       - name: Wait for deployment
