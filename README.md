@@ -26,7 +26,7 @@ The baseline includes public S3 access, an unencrypted bucket, a world-open secu
 
 ### Local validation evidence
 
-The local branch scans are summarized in [docs/validation.md](docs/validation.md), including exact exit codes and limitations. Hosted branch comparison (2026-12-01): [`main` passed all scanner jobs and the kind rollout](https://github.com/Yamini5192/Automated-securitygated-CI-CD-pipeline/actions/runs/46596466295); [`security-baseline` failed the Checkov, Trivy Terraform, and Kubescape gates, so deployment was skipped](https://github.com/Yamini5192/Automated-securitygated-CI-CD-pipeline/actions/runs/46596509688).
+The local branch scans are summarized in [docs/validation.md](docs/validation.md), including exact exit codes and limitations. Hosted branch comparison (2026-12-01): [`main` passed tfsec, Checkov, Kubescape, Trivy, and the kind rollout](https://github.com/Yamini5192/Automated-securitygated-CI-CD-pipeline/actions/runs/46598550463); [`security-baseline` failed tfsec, Trivy Terraform, and Kubescape, so later gates and deployment were skipped](https://github.com/Yamini5192/Automated-securitygated-CI-CD-pipeline/actions/runs/46598600730).
 
 ## Run locally on Windows
 
