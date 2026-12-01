@@ -76,7 +76,7 @@ jobs:
       - name: Build image
         run: docker build --pull -t security-gated-demo:local .
       - name: Scan image for HIGH and CRITICAL vulnerabilities
-        uses: aquasecurity/trivy-action@0.36.0
+        uses: aquasecurity/trivy-action@v0.36.0
         with:
           image-ref: security-gated-demo:local
           scan-type: image
