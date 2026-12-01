@@ -102,7 +102,10 @@ jobs:
           docker build -t security-gated-demo:local .
           kind load docker-image security-gated-demo:local --name security-gated-demo
       - name: Apply manifests
-        run: kubectl apply -f k8s/
+        run: |
+          kubectl apply -f k8s/namespace.yaml
+          kubectl wait --for=jsonpath='{.status.phase}'=Active namespace/security-demo --timeout=30s
+          kubectl apply -f k8s/
       - name: Wait for deployment
         run: |
           kubectl rollout status deployment/security-demo -n security-demo --timeout=120s
