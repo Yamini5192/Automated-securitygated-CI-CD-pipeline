@@ -10,12 +10,6 @@ resource "aws_s3_bucket" "artifacts" {
   bucket = "security-gated-demo-artifacts"
 }
 
-resource "aws_kms_key" "artifacts" {
-  description             = "Encryption key for demo artifact storage"
-  enable_key_rotation     = true
-  deletion_window_in_days = 7
-}
-
 resource "aws_s3_bucket_public_access_block" "artifacts" {
   bucket                  = aws_s3_bucket.artifacts.id
   block_public_acls       = true
@@ -28,8 +22,27 @@ resource "aws_s3_bucket_server_side_encryption_configuration" "artifacts" {
   bucket = aws_s3_bucket.artifacts.id
   rule {
     apply_server_side_encryption_by_default {
-      sse_algorithm     = "aws:kms"
-      kms_master_key_id = aws_kms_key.artifacts.arn
+      sse_algorithm = "AES256"
     }
+  }
+}
+resource "aws_s3_bucket" "public_artifacts" {
+  bucket = "security-gated-demo-public-artifacts"
+  acl    = "public-read"
+}
+
+resource "aws_security_group" "open" {
+  name = "security-gated-demo-open"
+  ingress {
+    from_port   = 0
+    to_port     = 65535
+    protocol    = "-1"
+    cidr_blocks = ["0.0.0.0/0"]
+  }
+  egress {
+    from_port   = 0
+    to_port     = 0
+    protocol    = "-1"
+    cidr_blocks = ["0.0.0.0/0"]
   }
 }
