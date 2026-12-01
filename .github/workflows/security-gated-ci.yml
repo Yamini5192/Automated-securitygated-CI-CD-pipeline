@@ -1,0 +1,106 @@
+name: Security-gated CI/CD
+
+on:
+  push:
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: security-gated-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  terraform:
+    name: Terraform security (Checkov)
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - name: Scan Terraform with tfsec (HIGH and CRITICAL)
+        uses: aquasecurity/tfsec-action@v1.0.0
+        with:
+          working_directory: infra/terraform
+          version: v1.28.10
+          additional_args: --no-color --minimum-severity HIGH
+          soft_fail: false
+      - name: Scan Terraform with Checkov
+        uses: bridgecrewio/checkov-action@v12.1347.0
+        with:
+          directory: infra/terraform
+          framework: terraform
+          check: CKV_AWS_20,CKV_AWS_24
+          quiet: true
+          soft_fail: false
+
+  kubernetes:
+    name: Kubernetes manifest security (Kubescape)
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - name: Scan manifests against NSA-CISA guidance
+        uses: kubescape/github-action@main
+        with:
+          version: v4.0.14
+          frameworks: nsa
+          files: k8s
+          complianceThreshold: '100'
+
+  container:
+    name: Build and scan container (Trivy)
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - name: Scan Terraform with Trivy misconfiguration checks
+        uses: aquasecurity/trivy-action@0.36.0
+        with:
+          scan-type: config
+          scan-ref: infra/terraform
+          severity: HIGH,CRITICAL
+          exit-code: '1'
+      - name: Scan Dockerfile for HIGH and CRITICAL misconfigurations
+        uses: aquasecurity/trivy-action@0.36.0
+        with:
+          scan-type: config
+          scan-ref: Dockerfile
+          severity: HIGH,CRITICAL
+          exit-code: '1'
+      - name: Build image
+        run: docker build --pull -t security-gated-demo:local .
+      - name: Scan image for HIGH and CRITICAL vulnerabilities
+        uses: aquasecurity/trivy-action@0.36.0
+        with:
+          image-ref: security-gated-demo:local
+          scan-type: image
+          vuln-type: os,library
+          severity: HIGH,CRITICAL
+          ignore-unfixed: true
+          exit-code: '1'
+
+  deploy-kind:
+    name: Deploy to ephemeral kind cluster
+    runs-on: ubuntu-latest
+    needs: [terraform, kubernetes, container]
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - name: Create kind cluster
+        uses: helm/kind-action@v1.12.0
+      - name: Build and load image into kind
+        run: |
+          docker build -t security-gated-demo:local .
+          kind load docker-image security-gated-demo:local
+      - name: Apply manifests
+        run: kubectl apply -f k8s/
+      - name: Wait for deployment
+        run: |
+          kubectl rollout status deployment/security-demo -n security-demo --timeout=120s

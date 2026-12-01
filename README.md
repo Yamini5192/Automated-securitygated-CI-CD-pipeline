@@ -1,6 +1,3 @@
-Warning: truncated output (original token count: 1119)
-Total output lines: 59
-
 # Automated security-gated CI/CD pipeline
 
 A free, GitHub-hosted Actions example that gates a demo deployment on Terraform, container, and Kubernetes security scans. It uses tfsec, Checkov, Trivy, and Kubescape; it needs no paid scanner account or cloud credentials. GitHub-hosted runner usage is subject to GitHub's current plan limits.
@@ -22,7 +19,25 @@ The `security-baseline` branch intentionally contains insecure examples. Compare
 
 ```powershell
 git diff --stat security-baseline..main
-git diff security-baseline..main -- infra/te…319 tokens truncated…efore running either script. The deployment script builds the app image, creates a local `security-gated-demo` kind cluster if needed, loads the image, applies the secure manifests, and waits for rollout. It then forwards localhost port 8080.
+git diff security-baseline..main -- infra/terraform k8s Dockerfile
+```
+
+The baseline includes public S3 access, an unencrypted bucket, a world-open security group, a privileged root pod, privilege escalation, and a floating container tag. The hardened branch fixes these classes. CI runs on every push and on pull requests targeting `main`; the unsafe branch is expected to fail one or more gates. For a clean comparison, use the same commit ancestry and inspect the individual Actions job results.
+
+### Local validation evidence
+
+The local branch scans are summarized in [docs/validation.md](docs/validation.md), including exact exit codes and limitations. These are local scanner outputs, not GitHub Actions run links. After pushing both branches, add the resulting Actions run links here and in the validation record. Do not describe local scans as GitHub-hosted workflow runs.
+
+## Run locally on Windows
+
+Prerequisites: Docker Desktop using Linux containers, kind, kubectl, Python 3.11+, tfsec 1.28.10, Trivy, and Kubescape. Install Checkov with `python -m pip install checkov`. Install Kubescape using its official installer if it is not already on PATH.
+
+```powershell
+./scripts/local-scan.ps1
+./scripts/kind-deploy.ps1
+```
+
+The scan script stops at the first failed gate. Start Docker Desktop before running either script. The deployment script builds the app image, creates a local `security-gated-demo` kind cluster if needed, loads the image, applies the secure manifests, and waits for rollout. It then forwards localhost port 8080.
 
 To remove the local cluster:
 
@@ -41,4 +56,3 @@ The workflow grants read-only repository permissions and needs no secrets. The f
 ## Scope and limitations
 
 This is a demonstration pipeline, not a cloud deployment. The Terraform is static IaC and does not provision resources. The 100% Kubescape threshold is deliberately strict and may need adjustment for a real application after reviewing controls and documented exceptions. Trivy ignores vulnerabilities without a published fix; remove `ignore-unfixed` if your policy should block on those too. tfsec remains available, but upstream has moved active development to Trivy. Pin third-party Actions to verified commit SHAs for production supply-chain hardening.
-

@@ -1,0 +1,7 @@
+.terraform/
+*.tfstate
+*.tfstate.*
+.checkov/
+trivy-report.json
+kubescape-report.json
+work/
