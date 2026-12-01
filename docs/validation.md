@@ -4,8 +4,10 @@ Date: 2026-12-01
 Environment: Windows workspace; local scanner databases were cached or used embedded defaults because remote scanner services were unreachable.  
 Hosted GitHub Actions evidence (2026-12-01):
 
-- `main` commit `dcdf534e9fbe2036b6b085e9a7d392ecbbe07510`: [run passed](https://github.com/Yamini5192/Automated-securitygated-CI-CD-pipeline/actions/runs/46596466295). All three scanner jobs passed; the image CVE scan passed; kind cluster creation, image load, manifest apply, and rollout all passed.
-- `security-baseline` commit `8a71820a56d9c62e9703508d278090e12e0b37fd`: [run failed as expected](https://github.com/Yamini5192/Automated-securitygated-CI-CD-pipeline/actions/runs/46596509688). Checkov, Trivy Terraform, and Kubescape failed; container image build/scan and kind deployment were skipped because the earlier Terraform gate had already failed. tfsec completed successfully on this baseline despite its blocking `soft_fail: false` configuration; baseline rejection is demonstrated by the other blocking gates.
+- `main` commit `9872b133e969a7117243ecb3c7aa53d5aa564717`: [run passed](https://github.com/Yamini5192/Automated-securitygated-CI-CD-pipeline/actions/runs/46598550463). tfsec, Checkov, Kubescape, and Trivy all passed; the image CVE scan passed; kind cluster creation, image load, manifest apply, and rollout all passed.
+- `security-baseline` commit `fdfbc8562119ac5d31b720798f1890ca82e28b5a`: [run failed as expected](https://github.com/Yamini5192/Automated-securitygated-CI-CD-pipeline/actions/runs/46598600730). tfsec found 2 CRITICAL and 8 HIGH findings and exited 1; Trivy Terraform and Kubescape also failed. Later checks and deployment were skipped.
+
+The earlier baseline run exposed a bug in `aquasecurity/tfsec-action@v1.0.0`: its entrypoint treated the nonempty string `soft_fail: false` as true and passed `--soft-fail`. It also looked up the version through an unset input, so the requested tfsec version was not installed. The workflow now runs the pinned official tfsec container directly, preserving tfsec's nonzero exit status as a blocking gate; the hosted runs above validate both the pass and fail paths.
 
 ## Revisions scanned
 
@@ -47,5 +49,5 @@ kubescape scan framework nsa k8s --compliance-threshold 100
 
 ## Hosted run links
 
-The secure `main` run passed end to end, and the intentionally insecure baseline failed its security gates. See the hosted run records above.
+The secure `main` run passed end to end, and the intentionally insecure baseline failed tfsec and the other applicable security gates. See the hosted run records above.
 
