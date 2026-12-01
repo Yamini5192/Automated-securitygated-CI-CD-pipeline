@@ -26,7 +26,7 @@ The baseline includes public S3 access, an unencrypted bucket, a world-open secu
 
 ### Local validation evidence
 
-The local branch scans are summarized in [docs/validation.md](docs/validation.md), including exact exit codes and limitations. These are local scanner outputs, not GitHub Actions run links. After pushing both branches, add the resulting Actions run links here and in the validation record. Do not describe local scans as GitHub-hosted workflow runs.
+The local branch scans are summarized in [docs/validation.md](docs/validation.md), including exact exit codes and limitations. Hosted branch comparison (2026-12-01): [`main` passed all scanner jobs and the kind rollout](https://github.com/Yamini5192/Automated-securitygated-CI-CD-pipeline/actions/runs/46596466295); [`security-baseline` failed the Checkov, Trivy Terraform, and Kubescape gates, so deployment was skipped](https://github.com/Yamini5192/Automated-securitygated-CI-CD-pipeline/actions/runs/46596509688).
 
 ## Run locally on Windows
 
@@ -56,3 +56,4 @@ The workflow grants read-only repository permissions and needs no secrets. The f
 ## Scope and limitations
 
 This is a demonstration pipeline, not a cloud deployment. The Terraform is static IaC and does not provision resources. The 100% Kubescape threshold is deliberately strict and may need adjustment for a real application after reviewing controls and documented exceptions. Trivy ignores vulnerabilities without a published fix; remove `ignore-unfixed` if your policy should block on those too. tfsec remains available, but upstream has moved active development to Trivy. Pin third-party Actions to verified commit SHAs for production supply-chain hardening.
+
