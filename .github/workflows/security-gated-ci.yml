@@ -22,12 +22,11 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Scan Terraform with tfsec (HIGH and CRITICAL)
-        uses: aquasecurity/tfsec-action@v1.0.0
-        with:
-          working_directory: infra/terraform
-          version: v1.28.10
-          additional_args: --no-color --minimum-severity HIGH
-          soft_fail: false
+        run: >-
+          docker run --rm
+          --volume "${{ github.workspace }}:/src"
+          ghcr.io/aquasecurity/tfsec:v1.28.10
+          /src/infra/terraform --no-color --minimum-severity HIGH
       - name: Scan Terraform with Checkov
         uses: bridgecrewio/checkov-action@v12.1347.0
         with:
