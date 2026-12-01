@@ -2,7 +2,10 @@
 
 Date: 2026-12-01  
 Environment: Windows workspace; local scanner databases were cached or used embedded defaults because remote scanner services were unreachable.  
-GitHub Actions run links: pending push to the new remote; no hosted runs have completed yet.
+Hosted GitHub Actions evidence (2026-12-01):
+
+- `main` commit `dcdf534e9fbe2036b6b085e9a7d392ecbbe07510`: [run passed](https://github.com/Yamini5192/Automated-securitygated-CI-CD-pipeline/actions/runs/46596466295). All three scanner jobs passed; the image CVE scan passed; kind cluster creation, image load, manifest apply, and rollout all passed.
+- `security-baseline` commit `8a71820a56d9c62e9703508d278090e12e0b37fd`: [run failed as expected](https://github.com/Yamini5192/Automated-securitygated-CI-CD-pipeline/actions/runs/46596509688). Checkov, Trivy Terraform, and Kubescape failed; container image build/scan and kind deployment were skipped because the earlier Terraform gate had already failed. tfsec completed successfully on this baseline despite its blocking `soft_fail: false` configuration; baseline rejection is demonstrated by the other blocking gates.
 
 ## Revisions scanned
 
@@ -23,12 +26,12 @@ GitHub Actions run links: pending push to the new remote; no hosted runs have co
 
 The Terraform Checkov gate is intentionally limited to the two named checks; tfsec and Trivy provide broader HIGH/CRITICAL misconfiguration gates. Aqua has moved tfsec's active engineering to Trivy, which contains its Terraform scanning engine; see the [tfsec project notice](https://github.com/aquasecurity/tfsec) and [migration guide](https://github.com/aquasecurity/tfsec/blob/master/tfsec-to-trivy-migration-guide.md).
 
-## Limits of this evidence
+## Limits of local scanner evidence
 
-- These results were produced by local CLIs, not by the GitHub Actions workflow. The hosted workflow still needs to run after both branches are pushed.
+- The CLI results in the table below are local. Hosted workflow outcomes are recorded above.
 - Trivy could not download its checks bundle and reported that it fell back to embedded checks. Kubescape used its cached policies and bundled defaults for unavailable policy inputs. Hosted results may differ as scanner data changes.
 - The Docker Desktop Linux engine was inaccessible. The built-image vulnerability scan and kind deployment were not run locally.
-- Kubescape's 100% threshold passed with the cached local NSA controls; the hosted run must confirm the current policy bundle also passes.
+- Kubescape's hosted 100% threshold passed on `main`; its baseline run failed the threshold.
 
 ## Reproduce the local policy comparisons
 
@@ -42,9 +45,7 @@ trivy config --severity HIGH,CRITICAL --exit-code 1 Dockerfile
 kubescape scan framework nsa k8s --compliance-threshold 100
 ```
 
-## Add hosted run links after pushing
+## Hosted run links
 
-Push both branches, open each Actions run, and verify the secure `main` scan jobs pass while `security-baseline` fails before deployment. Replace this line with the two run URLs:
+The secure `main` run passed end to end, and the intentionally insecure baseline failed its security gates. See the hosted run records above.
 
-- `security-baseline`: pending push
-- `main`: pending push
